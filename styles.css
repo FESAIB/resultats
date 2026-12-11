@@ -1,0 +1,103 @@
+:root{
+  --morat:#68266d; --morat-fosc:#4c1b50; --morat-clar:#f4edf5;
+  --groc:#f6ce0d; --vermell:#e11f27;
+  --text:#1f1a24; --suau:#6b6470; --linia:#e7e2ea; --fons:#faf8fb; --blanc:#fff;
+  --ok:#1d7a46;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);background:var(--fons);font-size:15px;line-height:1.45}
+a{color:var(--morat)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+
+/* Capçalera */
+.top{background:var(--blanc);border-bottom:4px solid var(--morat);position:sticky;top:0;z-index:5}
+.top-in{max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand img{height:64px;display:block}
+.lang{display:flex;border:1px solid var(--linia);border-radius:999px;overflow:hidden}
+.lang button{border:0;background:none;padding:6px 12px;font:inherit;font-weight:600;color:var(--suau);cursor:pointer}
+.lang button.on{background:var(--morat);color:#fff}
+.nav{max-width:1080px;margin:0 auto;padding:0 8px;display:flex;gap:2px;overflow-x:auto}
+.nav a{padding:10px 14px;text-decoration:none;color:var(--suau);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-4px;white-space:nowrap}
+.nav a.on{color:var(--morat);border-bottom-color:var(--groc)}
+
+/* Títols */
+h1{font-size:1.6rem;margin:24px 0 4px;color:var(--morat-fosc);line-height:1.2}
+h2{font-size:1.15rem;margin:28px 0 10px;color:var(--morat-fosc)}
+h3{font-size:1rem;margin:0}
+.sub{color:var(--suau);margin:0 0 16px}
+.molla{font-size:.9rem;margin-top:16px}
+.molla a{text-decoration:none}
+
+/* Targetes */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.card{background:var(--blanc);border:1px solid var(--linia);border-radius:12px;padding:16px}
+.card.link{display:block;text-decoration:none;color:inherit;transition:border-color .15s,box-shadow .15s}
+.card.link:hover{border-color:var(--morat);box-shadow:0 2px 10px rgba(104,38,109,.12)}
+.card .tit{font-weight:700;color:var(--morat-fosc)}
+.card .meta{color:var(--suau);font-size:.88rem;margin-top:4px}
+.esport{border-top:5px solid var(--morat)}
+.esport.atl{border-top-color:var(--vermell)} .esport.nat{border-top-color:#1e78b4} .esport.bas{border-top-color:var(--groc)}
+.esport h2{margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.esport ul{list-style:none;margin:0;padding:0}
+.esport li{border-top:1px solid var(--linia)}
+.esport li a{display:block;padding:8px 0;text-decoration:none;font-weight:600}
+.esport .buit{color:var(--suau);font-size:.9rem}
+.mes{display:inline-block;margin-top:8px;font-size:.9rem;font-weight:600}
+
+/* Pestanyes i filtres */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 14px}
+.tabs button,.chip{border:1px solid var(--linia);background:var(--blanc);border-radius:999px;padding:7px 14px;font:inherit;font-weight:600;color:var(--suau);cursor:pointer}
+.tabs button.on,.chip.on{background:var(--morat);border-color:var(--morat);color:#fff}
+.filtres{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+select,input[type=search]{font:inherit;padding:7px 10px;border:1px solid var(--linia);border-radius:8px;background:var(--blanc);color:var(--text)}
+input[type=search]{min-width:220px;flex:1;max-width:340px}
+
+/* Taules */
+.taula-w{overflow-x:auto;background:var(--blanc);border:1px solid var(--linia);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--linia);white-space:nowrap}
+th{background:var(--morat-clar);color:var(--morat-fosc);font-size:.8rem;text-transform:uppercase;letter-spacing:.02em}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.pos{font-weight:700;color:var(--morat);width:1%}
+td.fort{font-weight:700}
+td.nom{white-space:normal;min-width:160px;font-weight:600}
+td.club{white-space:normal;min-width:160px;color:var(--suau);font-size:.86rem}
+tr.podi td.pos{color:var(--text)}
+tr.p1 td.pos::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--groc);margin-right:6px}
+.llegenda{color:var(--suau);font-size:.82rem;margin-top:8px}
+
+/* Partits */
+.jornada{margin-bottom:18px}
+.jornada h3{color:var(--morat-fosc);margin-bottom:8px}
+.partit{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;background:var(--blanc);border:1px solid var(--linia);border-radius:10px;padding:10px 12px;margin-bottom:6px}
+.partit .eq{font-weight:600}
+.partit .eq.b{text-align:right}
+.partit .eq.guanya{color:var(--morat-fosc)}
+.partit .eq.perd{color:var(--suau);font-weight:500}
+.marcador{font-weight:800;font-size:1.05rem;font-variant-numeric:tabular-nums;background:var(--morat);color:#fff;border-radius:8px;padding:3px 10px;min-width:72px;text-align:center}
+.marcador.pend{background:var(--morat-clar);color:var(--suau);font-weight:600;font-size:.8rem}
+.partit .info{grid-column:1/-1;color:var(--suau);font-size:.8rem;text-align:center;margin-top:-4px}
+.campio{display:inline-flex;align-items:center;gap:8px;background:#fff8d6;border:1px solid var(--groc);border-radius:999px;padding:6px 14px;font-weight:700;margin:6px 0 4px}
+
+/* Proves */
+.prova{background:var(--blanc);border:1px solid var(--linia);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.prova summary{cursor:pointer;padding:12px 14px;font-weight:700;color:var(--morat-fosc);display:flex;justify-content:space-between;gap:8px;list-style:none}
+.prova summary::-webkit-details-marker{display:none}
+.prova summary::after{content:"+";color:var(--suau)}
+.prova[open] summary::after{content:"–"}
+.prova summary .q{color:var(--suau);font-weight:500;font-size:.85rem;margin-left:auto}
+.prova .taula-w{border:0;border-top:1px solid var(--linia);border-radius:0}
+
+.etq{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--morat-clar);color:var(--morat-fosc)}
+.loading,.res{color:var(--suau);padding:30px 0}
+
+.foot{margin-top:40px;padding:22px 0;background:var(--blanc);border-top:1px solid var(--linia);color:var(--suau);font-size:.85rem}
+
+@media (max-width:600px){
+  h1{font-size:1.3rem}
+  .brand img{height:48px}
+  th,td{padding:7px 8px}
+  .amaga-mobil{display:none}
+}
