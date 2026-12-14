@@ -63,7 +63,7 @@
   const $app = document.getElementById("app");
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const num = (n, d = 0) => (n == null || n === "") ? "" : Number(n).toLocaleString(T[lang].locale, { minimumFractionDigits: d, maximumFractionDigits: d });
-  const pts = (n) => num(n, Number.isInteger(Number(n)) ? 0 : 2);
+  const pts = (n) => (n == null || n === "") ? "" : Number(n).toLocaleString(T[lang].locale, { maximumFractionDigits: 2 });
   const cat = (c) => T[lang].cats[c] || c;
   const sexe = (s) => T[lang].sexes[s] || s;
   function data(d, llarga) {
@@ -310,7 +310,7 @@
           alguna = true;
           h += `<details class="prova" ${st.q ? "open" : ""}><summary><span>${esc(p.prueba)}</span><span class="q">${sexe(p.sexo)} · ${p.resultados.length} ${t("participants")}</span></summary>` +
             taula(`<th>${t("pos")}</th><th>${t("nom")}</th><th>${t("categoria")}</th><th>${t("classe")}</th><th class="amaga-mobil">${t("club")}</th><th class="n">${t("marca")}</th><th class="n">${t("ptsMulti")}</th><th class="n amaga-mobil">${t("ptsClub")}</th>`,
-              rs.map((r) => `<tr><td class="pos">${r.resultado ? r.puesto : "–"}</td><td class="nom">${esc(r.nombre)}</td><td>${esc(cat(r.categoria))}</td><td>${esc(r.clase)}</td><td class="club amaga-mobil">${esc(r.club)}</td><td class="n">${esc(r.resultado || "—")}${r.peso ? ` <span class="etq">${esc(r.peso)}</span>` : ""}</td><td class="n">${pts(r.puntos_multi)}</td><td class="n amaga-mobil">${r.puntos_club || ""}</td></tr>`)) + `</details>`;
+              rs.map((r) => `<tr><td class="pos">${r.resultado ? r.puesto : "–"}</td><td class="nom">${esc(r.nombre)}</td><td>${esc(cat(r.categoria))}</td><td>${esc(r.clase)}</td><td class="club amaga-mobil">${esc(r.club)}</td><td class="n">${esc(r.resultado || "—")}${r.peso ? ` <span class="etq">${esc(r.peso)}</span>` : ""}</td><td class="n">${pts(r.puntos_multi)}</td><td class="n amaga-mobil">${r.puntos_club ? pts(r.puntos_club) : ""}</td></tr>`)) + `</details>`;
         }
         if (!alguna) h += `<p class="res">${t("sense_res")}</p>`;
       }
