@@ -6,6 +6,14 @@
   const T = {
     ca: {
       titol: "Resultats i classificacions", inici: "Inici", basquet: "Bàsquet", atletisme: "Atletisme", natacio: "Natació",
+      petanca: "Petanca", boccia: "Boccia", proxim: "Pròximament",
+      proximText: "Aviat podreu consultar aquí els calendaris, resultats i classificacions de {esport}.",
+      darrersDe: "Darrers resultats", esportista: "Esportista", pe: "PE", partides: "Partides", pgEq: "G", peEq: "E", ppEq: "P", tf: "TF", tc: "TC",
+      parcials: "Parcials", desempat: "Desempat", empat: "Empat",
+      llegPetEquips: "PJ enfrontaments jugats · Partides: individual, dupleta i tripleta (G guanyades, E empatades, P perdudes) · TF/TC tants a favor i en contra. Cada partida: victòria 3 punts, empat 1. Empat a punts: enfrontament directe, diferència de tants i tants a favor.",
+      llegPet: "PJ jugats · PG guanyats · PE empatats · PP perduts · TF/TC tants a favor i en contra. Victòria 3 punts, empat 1. Empat a punts: enfrontament directe, diferència de tants i tants a favor.",
+      llegVict: "PJ jugats · PG guanyats · PP perduts · PF/PC punts a favor i en contra. Ordre: victòries, diferència i punts a favor.",
+      mods: { equipos: "Per equips (individual, dupleta i tripleta)", individual: "Individual", duo: "Dupleta", trio: "Tripleta" },
       intro: "Resultats, calendaris i classificacions de les competicions de la Federació d'Esports Adaptats de les Illes Balears.",
       temporada: "Temporada", anteriors: "Temporades anteriors", veureTot: "Veure totes", veureTots: "Veure tots els partits", sense: "Encara no hi ha competicions publicades.",
       propers: "Propers partits", darrers: "Darrers resultats de bàsquet", darreresJornades: "Darreres jornades",
@@ -27,6 +35,14 @@
     },
     es: {
       titol: "Resultados y clasificaciones", inici: "Inicio", basquet: "Baloncesto", atletisme: "Atletismo", natacio: "Natación",
+      petanca: "Petanca", boccia: "Boccia", proxim: "Próximamente",
+      proximText: "Muy pronto podréis consultar aquí los calendarios, resultados y clasificaciones de {esport}.",
+      darrersDe: "Últimos resultados", esportista: "Deportista", pe: "PE", partides: "Partidas", pgEq: "G", peEq: "E", ppEq: "P", tf: "TF", tc: "TC",
+      parcials: "Parciales", desempat: "Desempate", empat: "Empate",
+      llegPetEquips: "PJ enfrentamientos jugados · Partidas: individual, dúo y trío (G ganadas, E empatadas, P perdidas) · TF/TC tantos a favor y en contra. Cada partida: victoria 3 puntos, empate 1. Empate a puntos: enfrentamiento directo, diferencia de tantos y tantos a favor.",
+      llegPet: "PJ jugados · PG ganados · PE empatados · PP perdidos · TF/TC tantos a favor y en contra. Victoria 3 puntos, empate 1. Empate a puntos: enfrentamiento directo, diferencia de tantos y tantos a favor.",
+      llegVict: "PJ jugados · PG ganados · PP perdidos · PF/PC puntos a favor y en contra. Orden: victorias, diferencia y puntos a favor.",
+      mods: { equipos: "Por equipos (individual, dúo y trío)", individual: "Individual", duo: "Dúo", trio: "Trío" },
       intro: "Resultados, calendarios y clasificaciones de las competiciones de la Federació d'Esports Adaptats de les Illes Balears.",
       temporada: "Temporada", anteriors: "Temporadas anteriores", veureTot: "Ver todas", veureTots: "Ver todos los partidos", sense: "Todavía no hay competiciones publicadas.",
       propers: "Próximos partidos", darrers: "Últimos resultados de baloncesto", darreresJornades: "Últimas jornadas",
@@ -53,7 +69,10 @@
   const t = (k) => T[lang][k] ?? k;
 
   // ------------------------------------------------------------------ Dades
-  const DATA = { basquet: null, atletisme: null, natacio: null };
+  const DATA = { basquet: null, atletisme: null, natacio: null, petanca: null, boccia: null };
+  const ESPORTS = ["basquet", "atletisme", "natacio", "petanca", "boccia"];
+  const JOCS = ["petanca", "boccia"];          // esports de partits amb parcials (mateixa app)
+  const AMB_PARTITS = ["basquet", ...JOCS];    // esports amb calendari de partits
   // Els fitxers data/*.js (generats per les apps) omplen window.__DATA__
   async function carregar() {
     Object.assign(DATA, window.__DATA__ || {});
@@ -84,7 +103,7 @@
 
   // ------------------------------------------------------------------ Navegació
   function nav(actiu) {
-    const items = [["", t("inici")], ["basquet", t("basquet")], ["atletisme", t("atletisme")], ["natacio", t("natacio")]];
+    const items = [["", t("inici")], ...ESPORTS.map((e) => [e, t(e)])];
     document.getElementById("nav").innerHTML = items.map(([k, v]) => `<a href="#/${k}" class="${k === actiu ? "on" : ""}">${v}</a>`).join("");
     document.querySelectorAll(".lang button").forEach((b) => b.classList.toggle("on", b.dataset.lang === lang));
     document.documentElement.lang = lang;
@@ -104,9 +123,10 @@
     nav(esport || "");
     document.title = `${t("titol")} · FESAIB`;
     if (!esport) return inici();
-    if (!["basquet", "atletisme", "natacio"].includes(esport)) return inici();
+    if (!ESPORTS.includes(esport)) return inici();
     if (!id) return llistaEsport(esport);
     if (esport === "basquet") return competicioBasquet(id);
+    if (JOCS.includes(esport)) return competicioJoc(esport, id);
     return lliga(esport, id);
   }
 
@@ -114,19 +134,19 @@
   function competicionsDe(esport) {
     const d = DATA[esport];
     if (!d) return [];
-    return (esport === "basquet" ? d.competiciones : d.ligas).slice().sort(ordreTemp);
+    return (d.competiciones || d.ligas || []).slice().sort(ordreTemp);
   }
 
   function inici() {
-    const icones = { basquet: "🏀", atletisme: "🏃", natacio: "🏊" };
-    const classes = { basquet: "bas", atletisme: "atl", natacio: "nat" };
+    const icones = { basquet: "🏀", atletisme: "🏃", natacio: "🏊", petanca: "🎯", boccia: "🔵" };
+    const classes = { basquet: "bas", atletisme: "atl", natacio: "nat", petanca: "pet", boccia: "boc" };
     let h = `<h1>${t("titol")}</h1><p class="sub">${t("intro")}</p><div class="grid">`;
-    for (const e of ["basquet", "atletisme", "natacio"]) {
+    for (const e of ESPORTS) {
       const comps = competicionsDe(e);
       const tActual = comps[0]?.temporada;
       const actuals = comps.filter((c) => c.temporada === tActual);
       h += `<section class="card esport ${classes[e]}"><h2><span aria-hidden="true">${icones[e]}</span>${t(e)}</h2>`;
-      if (!comps.length) h += `<p class="buit">${t("sense")}</p>`;
+      if (!comps.length) h += `<span class="etq proxim-etq">${t("proxim")}</span>`;
       else {
         h += `<div class="meta">${t("temporada")} ${esc(tActual)}</div><ul>` +
           actuals.map((c) => `<li><a href="#/${e}/${c.id}">${esc(c.nombre)}</a></li>`).join("") + `</ul>`;
@@ -136,21 +156,22 @@
     }
     h += `</div>`;
 
-    // Propers partits i darrers resultats de bàsquet
-    const tots = competicionsDe("basquet").flatMap((c) => c.partidos.map((p) => ({ ...p, comp: c })));
+    // Propers partits (tots els esports de partits) i darrers resultats de cada esport
+    const tots = AMB_PARTITS.flatMap((e) => competicionsDe(e).flatMap((c) => c.partidos.map((p) => ({ ...p, comp: c, esport: e }))));
     const propers = tots.filter((p) => p.estado !== "played" && p.fecha && p.fecha >= avui)
       .sort((a, b) => (a.fecha + (a.hora || "")).localeCompare(b.fecha + (b.hora || ""))).slice(0, 6);
     if (propers.length) h += `<h2>${t("propers")}</h2>` + propers.map((p) => partit(p, true)).join("");
-    const jugats = tots.filter((p) => p.estado === "played" && p.fecha && p.pa != null);
-    const ultimaData = jugats.map((p) => p.fecha).sort().pop();
-    if (ultimaData) {
-      h += `<h2>${t("darrers")} · ${data(ultimaData, true)}</h2>`;
+    for (const e of AMB_PARTITS) {
+      const jugats = tots.filter((p) => p.esport === e && p.estado === "played" && p.fecha && p.pa != null);
+      const ultimaData = jugats.map((p) => p.fecha).sort().pop();
+      if (!ultimaData) continue;
+      h += `<h2>${t("darrersDe")} · ${t(e)} · <span style="font-weight:500">${data(ultimaData, true)}</span></h2>`;
       const perComp = {};
       jugats.filter((p) => p.fecha === ultimaData).forEach((p) => (perComp[p.comp.id] ||= []).push(p));
       for (const ps of Object.values(perComp)) {
         const cid = ps[0].comp.id;
-        h += `<div class="jornada"><h3><a href="#/basquet/${cid}">${esc(ps[0].comp.nombre)}</a></h3>${ps.slice(0, 4).map((p) => partit(p)).join("")}` +
-          (ps.length > 4 ? `<a class="mes" href="#/basquet/${cid}" data-bas="${cid}">${t("veureTots")} (${ps.length}) →</a>` : "") + `</div>`;
+        h += `<div class="jornada"><h3><a href="#/${e}/${cid}">${esc(ps[0].comp.nombre)}</a></h3>${ps.slice(0, 4).map((p) => partit(p)).join("")}` +
+          (ps.length > 4 ? `<a class="mes" href="#/${e}/${cid}" data-comp="${e}_${cid}">${t("veureTots")} (${ps.length}) →</a>` : "") + `</div>`;
       }
     }
     // Darreres jornades d'atletisme i natació
@@ -163,7 +184,10 @@
          <div class="meta">${data(j.fecha)}${j.lugar ? " · " + esc(j.lugar) : ""} · ${j.pruebas.length} ${t("proves")}</div></a>`).join("") + `</div>`;
     }
     $app.innerHTML = h;
-    $app.querySelectorAll("a[data-bas]").forEach((a) => a.addEventListener("click", () => { estat[`bas_${a.dataset.bas}`] = { tab: "partits" }; }));
+    $app.querySelectorAll("a[data-comp]").forEach((a) => a.addEventListener("click", () => {
+      const [e, cid] = a.dataset.comp.split("_");
+      estat[e === "basquet" ? `bas_${cid}` : `joc_${e}_${cid}`] = { tab: "partits" };
+    }));
     $app.querySelectorAll("a[data-tab]").forEach((a) => a.addEventListener("click", () => {
       estat[`lliga_${a.getAttribute("href")}`] = { tab: a.dataset.tab, jornada: a.dataset.jornada };
     }));
@@ -172,15 +196,18 @@
   function llistaEsport(e) {
     const comps = competicionsDe(e);
     let h = `<div class="molla"><a href="#/">${t("inici")}</a> ›</div><h1>${t(e)}</h1>`;
-    if (!comps.length) { $app.innerHTML = h + `<p class="res">${t("sense")}</p>`; return; }
+    if (!comps.length) {
+      $app.innerHTML = h + `<div class="proxim"><span class="etq proxim-etq">${t("proxim")}</span><p>${t("proximText").replace("{esport}", t(e).toLowerCase())}</p></div>`;
+      return;
+    }
     const perTemp = {};
     comps.forEach((c) => (perTemp[c.temporada || "—"] ||= []).push(c));
     for (const [temp, cs] of Object.entries(perTemp).sort((a, b) => b[0].localeCompare(a[0]))) {
       h += `<h2>${t("temporada")} ${esc(temp)}</h2><div class="grid">` + cs.map((c) => {
         let meta;
-        if (e === "basquet") {
+        if (AMB_PARTITS.includes(e)) {
           const jug = c.partidos.filter((p) => p.estado === "played").length;
-          meta = `${esc(c.modalidad)} · ${jug}/${c.partidos.length} ${t("partits").toLowerCase()}${c.campeon ? ` · 🏆 ${esc(c.campeon)}` : ""}`;
+          meta = `${esc(e === "basquet" ? c.modalidad : modTxt(e, c))} · ${jug}/${c.partidos.length} ${t("partits").toLowerCase()}${c.campeon ? ` · 🏆 ${esc(c.campeon)}` : ""}`;
         } else {
           meta = `${c.jornadas.length} ${t(c.jornadas.length === 1 ? "jornada1" : "jornades")}`;
         }
@@ -193,15 +220,36 @@
   // ------------------------------------------------------------------ Bàsquet
   function partit(p, ambComp) {
     const jugat = p.estado === "played" && p.pa != null && p.pb != null;
-    const ga = jugat && p.pa > p.pb, gb = jugat && p.pb > p.pa;
+    const ga = jugat && (p.gana ? p.gana === "a" : p.pa > p.pb), gb = jugat && (p.gana ? p.gana === "b" : p.pb > p.pa);
     const marc = jugat ? `<span class="marcador">${p.pa} – ${p.pb}</span>` : `<span class="marcador pend">${p.fecha ? (p.hora || "vs") : t("perJugar")}</span>`;
     const info = [];
     if (ambComp) info.push(esc(p.comp.nombre));
     if (p.fecha) info.push(data(p.fecha) + (p.hora && jugat ? " · " + p.hora : ""));
     else if (!jugat) info.push(t("pendent"));
     if (p.pista) info.push(`${t("pista")} ${esc(p.pista)}`);
+    if (jugat && p.gana === "empate") info.push(t("empat"));
+    if (jugat && p.parciales && p.parciales.length) info.push(`${t("parcials")}: ${parcials(p)}`);
     return `<div class="partit"><span class="eq ${ga ? "guanya" : gb ? "perd" : ""}">${esc(p.a)}</span>${marc}<span class="eq b ${gb ? "guanya" : ga ? "perd" : ""}">${esc(p.b)}</span>` +
-      (info.length ? `<span class="info">${info.join(" · ")}</span>` : "") + `</div>`;
+      (info.length ? `<span class="info">${info.join(" · ")}</span>` : "") + (jugat && p.partidas ? partides(p) : "") + `</div>`;
+  }
+
+  // Parcials "4-2 · 4-2 · 3-2 · Desempat 1-0"
+  function parcials(x) {
+    const r = (x.parciales || []).map(([a, b]) => `${a}-${b}`);
+    (x.desempates || []).forEach(([a, b]) => r.push(`${t("desempat")} ${a}-${b}`));
+    return r.join(" · ");
+  }
+
+  // Les tres partides d'un enfrontament de petanca per equips
+  function partides(p) {
+    const curt = { individual: "IND", duo: lang === "ca" ? "DUP" : "DÚO", trio: lang === "ca" ? "TRIP" : "TRÍO" };
+    return `<div class="partides">` + p.partidas.map((g) => {
+      const ga = g.gana === "a", gb = g.gana === "b";
+      return `<div class="partida"><span class="mod" title="${esc(T[lang].mods[g.modalidad] || g.modalidad)}">${curt[g.modalidad] || esc(g.modalidad)}</span>
+        <span class="jug ${ga ? "guanya" : ""}">${esc(g.jugadores_a.join(", ")) || "—"}</span>
+        <span class="marc-p">${g.pa}–${g.pb}${g.desempates && g.desempates.length ? "*" : ""}</span>
+        <span class="jug b ${gb ? "guanya" : ""}">${esc(g.jugadores_b.join(", ")) || "—"}</span></div>`;
+    }).join("") + `</div>`;
   }
 
   function taulaClassBasquet(files) {
@@ -259,6 +307,74 @@
     $app.innerHTML = h;
     $app.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { st.tab = b.dataset.tab; competicioBasquet(id); }));
     $app.querySelectorAll("[data-ordre]").forEach((b) => b.addEventListener("click", () => { st.ordre = b.dataset.ordre; competicioBasquet(id); }));
+  }
+
+  // ------------------------------------------------------------------ Petanca / Boccia
+  function modTxt(e, c) {
+    if (e === "petanca") return T[lang].mods[c.modalidad] || c.modalidad_texto;
+    return c.modalidad_texto || "";
+  }
+
+  function taulaClassJoc(c, files) {
+    const nomCol = c.individual ? t("esportista") : t("equip");
+    const ambPunts = files.some((f) => f.puntos != null);
+    const club = (f) => (f.club && f.club !== f.equipo ? `<div class="meta" style="font-weight:400;color:var(--suau);font-size:.8rem">${esc(f.club)}</div>` : "");
+    const dif = (f) => `${f.dif > 0 ? "+" : ""}${f.dif}`;
+    let cap, fila, lleg;
+    if (c.por_equipos) {
+      cap = `<th>${t("pos")}</th><th>${nomCol}</th><th class="n">${t("pj")}</th><th class="n amaga-mobil">${t("partides")}</th><th class="n">${t("pgEq")}</th><th class="n amaga-mobil">${t("peEq")}</th><th class="n amaga-mobil">${t("ppEq")}</th><th class="n amaga-mobil">${t("tf")}</th><th class="n amaga-mobil">${t("tc")}</th><th class="n">${t("dif")}</th><th class="n">${t("punts")}</th>`;
+      fila = (f) => `<td class="n">${f.pj}</td><td class="n amaga-mobil">${f.partidas}</td><td class="n">${f.pg}</td><td class="n amaga-mobil">${f.pe}</td><td class="n amaga-mobil">${f.pp}</td><td class="n amaga-mobil">${f.tf}</td><td class="n amaga-mobil">${f.tc}</td><td class="n">${dif(f)}</td><td class="n fort">${f.puntos}</td>`;
+      lleg = t("llegPetEquips");
+    } else if (ambPunts) {
+      cap = `<th>${t("pos")}</th><th>${nomCol}</th><th class="n">${t("pj")}</th><th class="n">${t("pg")}</th><th class="n amaga-mobil">${t("pe")}</th><th class="n amaga-mobil">${t("pp")}</th><th class="n amaga-mobil">${t("tf")}</th><th class="n amaga-mobil">${t("tc")}</th><th class="n">${t("dif")}</th><th class="n">${t("punts")}</th>`;
+      fila = (f) => `<td class="n">${f.pj}</td><td class="n">${f.pg}</td><td class="n amaga-mobil">${f.pe}</td><td class="n amaga-mobil">${f.pp}</td><td class="n amaga-mobil">${f.tf}</td><td class="n amaga-mobil">${f.tc}</td><td class="n">${dif(f)}</td><td class="n fort">${f.puntos}</td>`;
+      lleg = t("llegPet");
+    } else {
+      cap = `<th>${t("pos")}</th><th>${nomCol}</th><th class="n">${t("pj")}</th><th class="n">${t("pg")}</th><th class="n">${t("pp")}</th><th class="n amaga-mobil">${t("pf")}</th><th class="n amaga-mobil">${t("pc")}</th><th class="n fort">${t("dif")}</th>`;
+      fila = (f) => `<td class="n">${f.pj}</td><td class="n fort">${f.pg}</td><td class="n">${f.pp}</td><td class="n amaga-mobil">${f.tf}</td><td class="n amaga-mobil">${f.tc}</td><td class="n">${dif(f)}</td>`;
+      lleg = t("llegVict");
+    }
+    return taula(cap, files.map((f) => `<tr class="${f.pos === 1 ? "p1" : ""}"><td class="pos">${f.pos}</td><td class="nom">${esc(f.equipo)}${club(f)}</td>${fila(f)}</tr>`))
+      + `<p class="llegenda">${lleg}</p>`;
+  }
+
+  function competicioJoc(e, id) {
+    const c = competicionsDe(e).find((x) => String(x.id) === String(id));
+    if (!c) return llistaEsport(e);
+    const st = (estat[`joc_${e}_${id}`] ||= {});
+    const lligaP = c.partidos.filter((p) => p.fase === "liga" || p.fase === "grupos");
+    const elimP = c.partidos.filter((p) => p.fase !== "liga" && p.fase !== "grupos");
+    const tabs = [];
+    if (c.clasificacion.length || c.grupos.length) tabs.push(["class", t("classificacio")]);
+    if (lligaP.length) tabs.push(["partits", t("partits")]);
+    if (elimP.length) tabs.push(["elim", t("eliminatories")]);
+    if (!tabs.some((x) => x[0] === st.tab)) st.tab = tabs[0]?.[0];
+
+    let h = `<div class="molla"><a href="#/">${t("inici")}</a> › <a href="#/${e}">${t(e)}</a> ›</div>
+      <h1>${esc(c.nombre)}</h1><p class="sub">${esc(modTxt(e, c))} · ${t("temporada")} ${esc(c.temporada)}</p>`;
+    if (c.campeon) h += `<div class="campio">🏆 ${t("campio")}: ${esc(c.campeon)}</div>`;
+    h += `<div class="tabs">${tabs.map(([k, v]) => `<button data-tab="${k}" class="${k === st.tab ? "on" : ""}">${v}</button>`).join("")}</div>`;
+    if (st.tab === "class") {
+      if (c.clasificacion.length) h += taulaClassJoc(c, c.clasificacion);
+      c.grupos.forEach((g) => { h += `<h2>${t("grup")} ${esc(g.nombre)}</h2>` + taulaClassJoc(c, g.clasificacion); });
+    } else if (st.tab === "partits") {
+      const perJ = {};
+      lligaP.forEach((p) => (perJ[(p.grupo ? `${t("grup")} ${p.grupo} · ` : "") + `${t("jornada")} ${p.jornada}`] ||= []).push(p));
+      for (const [k, ps] of Object.entries(perJ)) {
+        const dates = [...new Set(ps.map((p) => p.fecha).filter(Boolean))];
+        h += `<div class="jornada"><h3>${esc(k)}${dates.length === 1 ? ` · <span style="font-weight:500;color:var(--suau)">${data(dates[0], true)}</span>` : ""}</h3>${ps.map((p) => partit(p)).join("")}</div>`;
+      }
+    } else if (st.tab === "elim") {
+      const ordre = ["octavos", "cuartos", "semifinal", "tercer", "final"];
+      const idx = (r) => (ordre.indexOf(r) === -1 ? 99 : ordre.indexOf(r));
+      const perR = {};
+      elimP.forEach((p) => (perR[p.ronda || "eliminatoria"] ||= []).push(p));
+      Object.keys(perR).sort((a, b) => idx(a) - idx(b)).forEach((r) => {
+        h += `<div class="jornada"><h3>${esc(T[lang].fases[r] || r)}</h3>${perR[r].map((p) => partit(p)).join("")}</div>`;
+      });
+    }
+    $app.innerHTML = h;
+    $app.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { st.tab = b.dataset.tab; competicioJoc(e, id); }));
   }
 
   // ------------------------------------------------------------------ Atletisme / Natació

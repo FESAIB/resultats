@@ -38,6 +38,7 @@ h3{font-size:1rem;margin:0}
 .card .meta{color:var(--suau);font-size:.88rem;margin-top:4px}
 .esport{border-top:5px solid var(--morat)}
 .esport.atl{border-top-color:var(--vermell)} .esport.nat{border-top-color:#1e78b4} .esport.bas{border-top-color:var(--groc)}
+.esport.pet{border-top-color:#2f8a57} .esport.boc{border-top-color:#e07a1f}
 .esport h2{margin:0 0 8px;display:flex;align-items:center;gap:8px}
 .esport ul{list-style:none;margin:0;padding:0}
 .esport li{border-top:1px solid var(--linia)}
@@ -100,4 +101,18 @@ tr.p1 td.pos::before{content:"";display:inline-block;width:8px;height:8px;border
   .brand img{height:48px}
   th,td{padding:7px 8px}
   .amaga-mobil{display:none}
+  td.nom{min-width:120px}
 }
+
+/* Pròximament */
+.proxim-etq{background:#fff4c2;color:#6b4e00}
+.proxim{background:var(--blanc);border:1px dashed var(--linia);border-radius:12px;padding:28px 22px;margin-top:16px;max-width:640px}
+.proxim p{margin:10px 0 0;color:var(--suau);font-size:1rem}
+
+/* Partides d'un enfrontament (petanca per equips) */
+.partides{grid-column:1/-1;border-top:1px solid var(--linia);margin-top:4px;padding-top:6px;display:grid;gap:4px}
+.partida{display:grid;grid-template-columns:44px minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;font-size:.82rem;color:var(--suau)}
+.partida .mod{font-weight:700;font-size:.7rem;background:var(--morat-clar);color:var(--morat-fosc);border-radius:6px;padding:2px 0;text-align:center}
+.partida .jug.b{text-align:right}
+.partida .jug.guanya{color:var(--text);font-weight:600}
+.partida .marc-p{font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
