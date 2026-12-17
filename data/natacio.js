@@ -1,6 +1,6 @@
 window.__DATA__ = window.__DATA__ || {};
 window.__DATA__.natacio = {
- "actualizado": "2026-12-17 14:52",
+ "actualizado": "2026-12-17 14:57",
  "ligas": [
   {
    "id": "a25f4b0555",
